@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RenalEase icon">
+  <rect width="512" height="512" rx="112" fill="#0f4c5c"/>
+  <path d="M256 96C256 96 144 224 144 308C144 370 194 420 256 420C318 420 368 370 368 308C368 224 256 96 256 96Z" fill="#e0f2fe"/>
+  <path d="M206 310L242 346L312 266" fill="none" stroke="#0f4c5c" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,304 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+  font-size: 100%;
+  --re-bg: #f4f7f9;
+  --re-surface: #ffffff;
+  --re-surface-alt: #eaf1f5;
+  --re-text: #0f172a;
+  --re-text-muted: #475569;
+  --re-border: #cbd5e1;
+  --re-border-width: 1px;
+  --re-accent: #0f4c5c;
+  --re-accent-text: #ffffff;
+  --re-accent-soft: #e0f2fe;
+  --re-accent-soft-text: #0c4a6e;
+  --re-focus: #0f4c5c;
+  --re-chart-primary: #0f4c5c;
+  --re-chart-secondary: #2563eb;
+  --re-chart-tertiary: #d97706;
+  --re-chart-grid: #cbd5e1;
+  --re-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --re-touch-min: 2.75rem;
+}
+
+/* Bad Visibility Mode: High-Contrast Dark (+35% typography, thick borders, 56-64px targets) */
+:root[data-display-mode='hc-dark'] {
+  color-scheme: dark;
+  font-size: 135%;
+  --re-bg: #000000;
+  --re-surface: #0a0a0a;
+  --re-surface-alt: #141414;
+  --re-text: #ffffff;
+  --re-text-muted: #f5f5f5;
+  --re-border: #ffd600;
+  --re-border-width: 3px;
+  --re-accent: #ffd600;
+  --re-accent-text: #000000;
+  --re-accent-soft: #1f1b00;
+  --re-accent-soft-text: #ffd600;
+  --re-focus: #ffd600;
+  --re-chart-primary: #ffd600;
+  --re-chart-secondary: #38bdf8;
+  --re-chart-tertiary: #ffffff;
+  --re-chart-grid: #ffd600;
+  --re-shadow: none;
+  --re-touch-min: 3.75rem;
+}
+
+/* Bad Visibility Mode: High-Contrast Light (+35% typography, thick borders, 56-64px targets) */
+:root[data-display-mode='hc-light'] {
+  color-scheme: light;
+  font-size: 135%;
+  --re-bg: #ffffff;
+  --re-surface: #ffffff;
+  --re-surface-alt: #f0f4ff;
+  --re-text: #000000;
+  --re-text-muted: #111111;
+  --re-border: #000000;
+  --re-border-width: 3px;
+  --re-accent: #0033cc;
+  --re-accent-text: #ffffff;
+  --re-accent-soft: #dce6ff;
+  --re-accent-soft-text: #002299;
+  --re-focus: #0033cc;
+  --re-chart-primary: #0033cc;
+  --re-chart-secondary: #000000;
+  --re-chart-tertiary: #b45309;
+  --re-chart-grid: #000000;
+  --re-shadow: none;
+  --re-touch-min: 3.75rem;
+}
+
+:root[data-display-mode='standard'] {
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--re-bg);
+  color: var(--re-text);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Ensure all interactive targets meet minimum touch size and focus visibility */
+button,
+a,
+input,
+select,
+textarea {
+  min-block-size: var(--re-touch-min);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  min-block-size: 1.75rem;
+  min-inline-size: 1.75rem;
+  accent-color: var(--re-accent);
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--re-focus);
+  outline-offset: 2px;
+}
+
+/* Theme utility classes */
+.re-card {
+  background-color: var(--re-surface);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border);
+  box-shadow: var(--re-shadow);
+  border-radius: 1rem;
+  min-width: 0;
+}
+
+.re-surface-alt {
+  background-color: var(--re-surface-alt);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border);
+}
+
+.re-btn-primary {
+  background-color: var(--re-accent);
+  color: var(--re-accent-text);
+  border: var(--re-border-width) solid var(--re-accent);
+  font-weight: 700;
+  border-radius: 0.75rem;
+  min-block-size: var(--re-touch-min);
+  padding: 0.625rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.re-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.re-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.re-btn-secondary {
+  background-color: var(--re-surface);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border);
+  font-weight: 600;
+  border-radius: 0.75rem;
+  min-block-size: var(--re-touch-min);
+  padding: 0.625rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.re-btn-soft {
+  background-color: var(--re-accent-soft);
+  color: var(--re-accent-soft-text);
+  border: var(--re-border-width) solid var(--re-border);
+  font-weight: 700;
+  border-radius: 0.75rem;
+  min-block-size: var(--re-touch-min);
+  padding: 0.625rem 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.re-input {
+  background-color: var(--re-surface);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border);
+  border-radius: 0.75rem;
+  min-block-size: var(--re-touch-min);
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  font-size: 1rem;
+}
+
+.re-muted {
+  color: var(--re-text-muted);
+}
+
+/* Collapse multi-column grids to clean single-column cards in Bad Visibility modes */
+.re-adaptive-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.re-adaptive-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+@media (min-width: 40rem) {
+  .re-adaptive-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:root[data-display-mode='hc-dark'] .re-adaptive-grid-2,
+:root[data-display-mode='hc-light'] .re-adaptive-grid-2,
+:root[data-display-mode='hc-dark'] .re-adaptive-grid-4,
+:root[data-display-mode='hc-light'] .re-adaptive-grid-4 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* In Bad Visibility Mode, enforce 56px-64px minimum touch targets across interactive controls */
+:root[data-display-mode='hc-dark'] button,
+:root[data-display-mode='hc-light'] button,
+:root[data-display-mode='hc-dark'] input:not([type='checkbox']):not([type='radio']),
+:root[data-display-mode='hc-light'] input:not([type='checkbox']):not([type='radio']),
+:root[data-display-mode='hc-dark'] select,
+:root[data-display-mode='hc-light'] select,
+:root[data-display-mode='hc-dark'] textarea,
+:root[data-display-mode='hc-light'] textarea {
+  min-block-size: 3.5rem;
+  border-width: 2px;
+}
+
+:root[data-display-mode='hc-dark'] input[type='checkbox'],
+:root[data-display-mode='hc-light'] input[type='checkbox'] {
+  min-block-size: 2rem;
+  min-inline-size: 2rem;
+}
+
+/* Native dialog styling */
+dialog.re-dialog {
+  background-color: var(--re-surface);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border);
+  border-radius: 1rem;
+  padding: 0;
+  max-width: min(36rem, calc(100vw - 1.5rem));
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+dialog.re-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+/* Visually hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* High Contrast / Forced Colors support */
+@media (forced-colors: active) {
+  .re-card,
+  .re-btn-primary,
+  .re-btn-secondary,
+  .re-btn-soft,
+  .re-input {
+    border: 2px solid ButtonText;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

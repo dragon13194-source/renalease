@@ -1,0 +1,487 @@
+import {
+  DialysisSession,
+  FluidLogEntry,
+  FoodLogEntry,
+  LabEntry,
+  MedicationEntry,
+  PatientProfile,
+  RenalEaseState,
+} from '../types';
+import { getOffsetDateKey, ozToMl } from './calculations';
+import { SCHEMA_VERSION } from './storage';
+
+/**
+ * Generates a realistic 30-day sample dataset for testing all charts, tabs, and PDF exports.
+ * Explicitly labeled as sample data—never pre-filled for real first-time users.
+ */
+export function createDemoState(currentProfile?: Partial<PatientProfile>): RenalEaseState {
+  const today = getOffsetDateKey(0);
+  const yesterday = getOffsetDateKey(-1);
+
+  const fluidLogs: FluidLogEntry[] = [
+    {
+      id: 'demo_fl_1',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
+      label: 'Morning Water with Meds',
+      amountMl: ozToMl(6),
+    },
+    {
+      id: 'demo_fl_2',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 160).toISOString(),
+      label: 'Coffee',
+      amountMl: ozToMl(8),
+    },
+    {
+      id: 'demo_fl_3',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 80).toISOString(),
+      label: 'Ice Chips',
+      amountMl: ozToMl(4),
+    },
+    {
+      id: 'demo_fl_4',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
+      label: 'Water',
+      amountMl: ozToMl(8),
+    },
+    {
+      id: 'demo_fl_y1',
+      date: yesterday,
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
+      label: 'Water',
+      amountMl: ozToMl(16),
+    },
+    {
+      id: 'demo_fl_y2',
+      date: yesterday,
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 20).toISOString(),
+      label: 'Tea',
+      amountMl: ozToMl(12),
+    },
+    {
+      id: 'demo_fl_y3',
+      date: yesterday,
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 16).toISOString(),
+      label: 'Ice Chips',
+      amountMl: ozToMl(8),
+    },
+  ];
+
+  // Add past 12 days of fluid entries for 30-day PDF average realism
+  for (let d = -12; d <= -2; d++) {
+    const dk = getOffsetDateKey(d);
+    const totalOz = 36 + ((Math.abs(d) * 5) % 14);
+    fluidLogs.push({
+      id: `demo_fl_d${Math.abs(d)}`,
+      date: dk,
+      timestamp: new Date(Date.now() + d * 86400000).toISOString(),
+      label: 'Daily Drinks Total (Sample)',
+      amountMl: ozToMl(totalOz),
+    });
+  }
+
+  const foodLogs: FoodLogEntry[] = [
+    {
+      id: 'demo_fd_1',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 210).toISOString(),
+      name: 'Egg Whites (Cooked)',
+      servingLabel: '2 large whites',
+      servings: 1,
+      sodiumMg: 110,
+      potassiumMg: 108,
+      phosphorusMg: 10,
+      proteinG: 7.2,
+      fluidMl: 0,
+    },
+    {
+      id: 'demo_fd_2',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 205).toISOString(),
+      name: 'Sourdough Bread',
+      servingLabel: '1 medium slice',
+      servings: 2,
+      sodiumMg: 195,
+      potassiumMg: 38,
+      phosphorusMg: 34,
+      proteinG: 3.5,
+      fluidMl: 0,
+    },
+    {
+      id: 'demo_fd_3',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 95).toISOString(),
+      name: 'Skinless Chicken Breast (Fresh, Unsalted)',
+      servingLabel: '3 oz (85 g) cooked',
+      servings: 1,
+      sodiumMg: 63,
+      potassiumMg: 218,
+      phosphorusMg: 194,
+      proteinG: 26.4,
+      fluidMl: 0,
+    },
+    {
+      id: 'demo_fd_4',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
+      name: 'White Rice (Cooked, Unsalted)',
+      servingLabel: '1/2 cup cooked',
+      servings: 1,
+      sodiumMg: 1,
+      potassiumMg: 28,
+      phosphorusMg: 34,
+      proteinG: 2.1,
+      fluidMl: 0,
+    },
+    {
+      id: 'demo_fd_5',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 50).toISOString(),
+      name: 'Apple (Fresh, Medium)',
+      servingLabel: '1 medium apple',
+      servings: 1,
+      sodiumMg: 2,
+      potassiumMg: 195,
+      phosphorusMg: 20,
+      proteinG: 0.5,
+      fluidMl: 0,
+    },
+    {
+      id: 'demo_fd_6',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+      name: 'Gelatin Dessert (Jell-O)',
+      servingLabel: '1/2 cup (4 oz)',
+      servings: 1,
+      sodiumMg: 50,
+      potassiumMg: 2,
+      phosphorusMg: 1,
+      proteinG: 1.5,
+      fluidMl: 118,
+    },
+  ];
+
+  // 12 Hemodialysis sessions across the past 28 days (3x/week pattern)
+  const hdDays = [-27, -25, -23, -20, -18, -16, -13, -11, -9, -6, -4, -1];
+  const hdPreWeights = [74.9, 74.4, 74.6, 75.2, 74.3, 74.5, 75.0, 74.2, 74.4, 75.1, 74.3, 74.5];
+  const hdPostWeights = [72.7, 72.5, 72.6, 72.8, 72.5, 72.6, 72.7, 72.4, 72.5, 72.8, 72.5, 72.6];
+  const hdPreSys = [148, 142, 144, 152, 138, 141, 146, 136, 140, 149, 139, 142];
+  const hdPreDia = [86, 82, 84, 88, 80, 82, 85, 78, 82, 86, 80, 83];
+  const hdPostSys = [126, 124, 128, 122, 125, 126, 124, 120, 125, 128, 124, 126];
+  const hdPostDia = [74, 72, 75, 70, 74, 74, 72, 70, 74, 76, 72, 74];
+  const hdSymptomsList: string[][] = [
+    ['Fatigue'],
+    ['Felt Fine'],
+    ['Felt Fine'],
+    ['Cramping', 'Fatigue'],
+    ['Felt Fine'],
+    ['Dizziness'],
+    ['Fatigue'],
+    ['Felt Fine'],
+    ['Felt Fine'],
+    ['Cramping'],
+    ['Felt Fine'],
+    ['Fatigue'],
+  ];
+
+  const hdSessions: DialysisSession[] = hdDays.map((offset, idx) => {
+    const preW = hdPreWeights[idx];
+    const postW = hdPostWeights[idx];
+    const ufMl = Math.round((preW - postW) * 1000);
+    return {
+      id: `demo_hd_${idx + 1}`,
+      modality: 'HD',
+      date: getOffsetDateKey(offset),
+      timestamp: new Date(Date.now() + offset * 86400000).toISOString(),
+      durationMinutes: 240,
+      preWeightKg: preW,
+      postWeightKg: postW,
+      preSystolic: hdPreSys[idx],
+      preDiastolic: hdPreDia[idx],
+      postSystolic: hdPostSys[idx],
+      postDiastolic: hdPostDia[idx],
+      ufRemovedMl: ufMl,
+      accessSiteCheck: idx === 3 ? 'bruising' : 'normal',
+      accessSiteNote: idx === 3 ? 'Small bruise near venous needle site' : 'Good thrill, normal clotting',
+      symptoms: hdSymptomsList[idx],
+      notes: idx === 3 ? 'Mild calf cramp in final 20 min' : 'Completed session smoothly',
+    };
+  });
+
+  // Also include 6 PD exchanges so switching modality to PD immediately renders charts & logs
+  const pdSessions: DialysisSession[] = [
+    {
+      id: 'demo_pd_1',
+      modality: 'PD',
+      date: getOffsetDateKey(-5),
+      timestamp: new Date(Date.now() - 5 * 86400000).toISOString(),
+      exchangeTime: '07:30',
+      solutionStrength: '1.5%',
+      fillVolumeMl: 2000,
+      drainVolumeMl: 2220,
+      netUfMl: 220,
+      effluentClarity: 'clear',
+      preWeightKg: 73.0,
+      preSystolic: 134,
+      preDiastolic: 80,
+      symptoms: ['Felt Fine'],
+      notes: 'Morning exchange clear',
+    },
+    {
+      id: 'demo_pd_2',
+      modality: 'PD',
+      date: getOffsetDateKey(-4),
+      timestamp: new Date(Date.now() - 4 * 86400000).toISOString(),
+      exchangeTime: '07:45',
+      solutionStrength: '2.5%',
+      fillVolumeMl: 2000,
+      drainVolumeMl: 2410,
+      netUfMl: 410,
+      effluentClarity: 'clear',
+      preWeightKg: 72.9,
+      preSystolic: 132,
+      preDiastolic: 78,
+      symptoms: ['Felt Fine'],
+      notes: 'Good drain flow',
+    },
+    {
+      id: 'demo_pd_3',
+      modality: 'PD',
+      date: getOffsetDateKey(-3),
+      timestamp: new Date(Date.now() - 3 * 86400000).toISOString(),
+      exchangeTime: '07:30',
+      solutionStrength: '1.5%',
+      fillVolumeMl: 2000,
+      drainVolumeMl: 2190,
+      netUfMl: 190,
+      effluentClarity: 'clear',
+      preWeightKg: 72.8,
+      preSystolic: 130,
+      preDiastolic: 76,
+      symptoms: ['Fatigue'],
+      notes: 'Slightly tired after overnight dwell',
+    },
+    {
+      id: 'demo_pd_4',
+      modality: 'PD',
+      date: getOffsetDateKey(-2),
+      timestamp: new Date(Date.now() - 2 * 86400000).toISOString(),
+      exchangeTime: '07:20',
+      solutionStrength: '2.5%',
+      fillVolumeMl: 2000,
+      drainVolumeMl: 2380,
+      netUfMl: 380,
+      effluentClarity: 'clear',
+      preWeightKg: 72.7,
+      preSystolic: 128,
+      preDiastolic: 76,
+      symptoms: ['Felt Fine'],
+      notes: 'Smooth exchange',
+    },
+    {
+      id: 'demo_pd_5',
+      modality: 'PD',
+      date: getOffsetDateKey(-1),
+      timestamp: new Date(Date.now() - 1 * 86400000).toISOString(),
+      exchangeTime: '07:35',
+      solutionStrength: '1.5%',
+      fillVolumeMl: 2000,
+      drainVolumeMl: 2240,
+      netUfMl: 240,
+      effluentClarity: 'clear',
+      preWeightKg: 72.6,
+      preSystolic: 131,
+      preDiastolic: 79,
+      symptoms: ['Felt Fine'],
+      notes: 'Clear effluent',
+    },
+    {
+      id: 'demo_pd_6',
+      modality: 'PD',
+      date: today,
+      timestamp: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
+      exchangeTime: '07:30',
+      solutionStrength: '2.5%',
+      fillVolumeMl: 2000,
+      drainVolumeMl: 2350,
+      netUfMl: 350,
+      effluentClarity: 'clear',
+      preWeightKg: 72.5,
+      preSystolic: 129,
+      preDiastolic: 77,
+      symptoms: ['Felt Fine'],
+      notes: 'Morning exchange complete',
+    },
+  ];
+
+  const labEntries: LabEntry[] = [
+    {
+      id: 'demo_lab_1',
+      date: getOffsetDateKey(-150),
+      potassium: 5.1,
+      phosphorus: 5.8,
+      albumin: 3.7,
+      hemoglobin: 10.4,
+      egfr: 9,
+      pth: 340,
+      ktv: 1.42,
+      notes: 'Monthly clinic panel',
+    },
+    {
+      id: 'demo_lab_2',
+      date: getOffsetDateKey(-120),
+      potassium: 4.9,
+      phosphorus: 5.4,
+      albumin: 3.8,
+      hemoglobin: 10.8,
+      egfr: 9,
+      pth: 315,
+      ktv: 1.48,
+      notes: 'Adjusted binder timing with meals',
+    },
+    {
+      id: 'demo_lab_3',
+      date: getOffsetDateKey(-90),
+      potassium: 4.8,
+      phosphorus: 5.1,
+      albumin: 3.9,
+      hemoglobin: 11.0,
+      egfr: 8,
+      pth: 295,
+      ktv: 1.52,
+      notes: 'Steady improvement',
+    },
+    {
+      id: 'demo_lab_4',
+      date: getOffsetDateKey(-60),
+      potassium: 5.0,
+      phosphorus: 4.9,
+      albumin: 4.0,
+      hemoglobin: 11.2,
+      egfr: 8,
+      pth: 280,
+      ktv: 1.55,
+      notes: 'Dietitian review complete',
+    },
+    {
+      id: 'demo_lab_5',
+      date: getOffsetDateKey(-30),
+      potassium: 4.7,
+      phosphorus: 4.7,
+      albumin: 4.0,
+      hemoglobin: 11.1,
+      egfr: 8,
+      pth: 265,
+      ktv: 1.58,
+      notes: 'Monthly labs reviewed at clinic',
+    },
+    {
+      id: 'demo_lab_6',
+      date: getOffsetDateKey(-5),
+      potassium: 4.6,
+      phosphorus: 4.5,
+      albumin: 4.1,
+      hemoglobin: 11.3,
+      egfr: 8,
+      pth: 252,
+      ktv: 1.61,
+      notes: 'Most recent monthly lab draw',
+    },
+  ];
+
+  const medications: MedicationEntry[] = [
+    {
+      id: 'demo_med_1',
+      name: 'Sevelamer Carbonate (Renvela)',
+      dosage: '800 mg (2 tablets)',
+      schedule: 'With breakfast, lunch, and dinner',
+      category: 'Phosphate Binder',
+      holdOnDialysisDay: false,
+      notes: 'Take right with first bite of each meal',
+    },
+    {
+      id: 'demo_med_2',
+      name: 'Lisinopril',
+      dosage: '10 mg',
+      schedule: 'Once daily in evening',
+      category: 'Blood Pressure',
+      holdOnDialysisDay: true,
+      notes: 'Confirm with dialysis nurse before taking on treatment mornings',
+    },
+    {
+      id: 'demo_med_3',
+      name: 'Amlodipine',
+      dosage: '5 mg',
+      schedule: 'Once daily at bedtime',
+      category: 'Blood Pressure',
+      holdOnDialysisDay: false,
+      notes: 'Take at night',
+    },
+    {
+      id: 'demo_med_4',
+      name: 'Nephro-Vite (Renal Multivitamin)',
+      dosage: '1 tablet',
+      schedule: 'Once daily (after dialysis on HD days)',
+      category: 'Vitamin / Mineral',
+      holdOnDialysisDay: false,
+      notes: 'Water-soluble vitamin — take after HD session',
+    },
+    {
+      id: 'demo_med_5',
+      name: 'Calcitriol (Vitamin D)',
+      dosage: '0.25 mcg',
+      schedule: 'Once daily with evening meal',
+      category: 'Vitamin / Mineral',
+      holdOnDialysisDay: false,
+      notes: 'Reviewed monthly with PTH lab',
+    },
+  ];
+
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    profile: {
+      displayName: currentProfile?.displayName || 'Alex Rivera (Sample)',
+      modality: currentProfile?.modality || 'HD',
+      unitSystem: currentProfile?.unitSystem || 'imperial',
+      displayMode: currentProfile?.displayMode || 'standard',
+      disclaimerAccepted: true,
+      disclaimerAcceptedAt: currentProfile?.disclaimerAcceptedAt || new Date().toISOString(),
+      onboardingCompleted: true,
+      emergencyContactName: 'Jordan Rivera (Spouse)',
+      emergencyContactPhone: '(555) 234-8910',
+      dialysisCenterName: 'Oakridge Kidney Care Center',
+      dialysisCenterPhone: '(555) 890-4422',
+      allergies: 'Penicillin (Rash), Sulfa drugs',
+      accessType: 'Left Forearm AV Fistula (NO BP or Blood Draws on Left Arm)',
+    },
+    targets: {
+      dailyFluidMl: 1500, // ~50.7 oz
+      sodiumMg: 2000,
+      potassiumMg: 2000,
+      phosphorusMg: 1000,
+      proteinG: 75,
+      dryWeightKg: 72.5, // ~159.8 lbs
+    },
+    fluidLogs,
+    foodLogs,
+    dailyChecks: {
+      [today]: {
+        morningWeightDone: true,
+        bindersWithMealsDone: false,
+        dailyFluidCheckDone: false,
+        binders: {
+          breakfast: true,
+          lunch: true,
+          dinner: false,
+          snack: false,
+        },
+      },
+    },
+    dialysisSessions: [...hdSessions, ...pdSessions],
+    labEntries,
+    medications,
+  };
+}

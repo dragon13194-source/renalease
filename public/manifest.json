@@ -1,0 +1,19 @@
+{
+  "name": "RenalEase — Dialysis Companion",
+  "short_name": "RenalEase",
+  "description": "Local-first personal dialysis logbook for Hemodialysis (HD) and Peritoneal Dialysis (PD) patients.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f4c5c",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
