@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  HealthConnect,
+  HealthConnectSyncResult,
+  isNativeAndroid,
+  PendingQuickLogEntry,
+  QuickLogNotification,
+} from '../native/plugins';
 import {
   BinderMealKey,
   CareTeamTargets,
@@ -14,9 +21,11 @@ import {
   RenalEaseState,
   UndoItem,
   UnitSystem,
+  WatchQuickLogSettings,
 } from '../types';
-import { formatFluid, getLocalDateKey } from './calculations';
+import { computeDailyTotals, formatFluid, getLocalDateKey, ozToMl } from './calculations';
 import { createDemoState } from './demoData';
+import { mergeHealthConnectData, MergeSyncCounts } from './healthConnectMerge';
 import {
   createDefaultDailyCheck,
   createEmptyState,
@@ -44,6 +53,8 @@ interface RenalEaseContextValue {
   }) => void;
   updateProfile: (patch: Partial<PatientProfile>) => void;
   updateTargets: (patch: Partial<CareTeamTargets>) => void;
+  updateWatchQuickLog: (patch: Partial<WatchQuickLogSettings>) => void;
+  mergeHealthConnectSync: (sync: HealthConnectSyncResult) => MergeSyncCounts;
   cycleDisplayMode: () => void;
   setDisplayMode: (mode: DisplayMode) => void;
   setUnitSystem: (unitSystem: UnitSystem) => void;
@@ -82,6 +93,11 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
   const todayKey = getLocalDateKey();
   const todayCheck = state.dailyChecks[todayKey] ?? createDefaultDailyCheck();
 
+  const todayTotals = useMemo(
+    () => computeDailyTotals(state.fluidLogs, state.foodLogs, todayKey),
+    [state.fluidLogs, state.foodLogs, todayKey]
+  );
+
   // Persist to localStorage on every state update
   useEffect(() => {
     saveState(state);
@@ -103,6 +119,105 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
       );
     }
   }, [state.profile.displayMode]);
+
+  // Keep native Android Phone & Watch quick-log notification synchronized with today's running total
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    const { unitSystem } = state.profile;
+    const { pinned, reminderIntervalHours, presetsOz, presetsMl } = state.watchQuickLog;
+    const activePresetsMl: [number, number, number] =
+      unitSystem === 'imperial'
+        ? [ozToMl(presetsOz[0]), ozToMl(presetsOz[1]), ozToMl(presetsOz[2])]
+        : [presetsMl[0], presetsMl[1], presetsMl[2]];
+
+    QuickLogNotification.updateState({
+      totalMl: todayTotals.totalFluidMl,
+      targetMl: state.targets.dailyFluidMl,
+      unitSystem,
+      pinned,
+      reminderIntervalHours,
+      presetsMl: activePresetsMl,
+    }).catch(() => {
+      // Non-fatal if notification permission is not yet granted
+    });
+  }, [
+    todayTotals.totalFluidMl,
+    state.targets.dailyFluidMl,
+    state.profile.unitSystem,
+    state.watchQuickLog,
+  ]);
+
+  const mergePendingNativeQuickLogs = useCallback((entries: PendingQuickLogEntry[]) => {
+    if (!entries || entries.length === 0) return;
+    setState((prev) => {
+      const existingIds = new Set(prev.fluidLogs.map((f) => f.id));
+      const newLogs: FluidLogEntry[] = [];
+      for (const item of entries) {
+        if (!item?.id || existingIds.has(item.id) || !Number.isFinite(item.amountMl)) continue;
+        existingIds.add(item.id);
+        newLogs.push({
+          id: item.id,
+          externalId: item.id,
+          source: 'watch-quicklog',
+          date: item.date || getLocalDateKey(),
+          timestamp: item.timestamp || new Date().toISOString(),
+          label: item.label || 'Water (Quick-Log)',
+          amountMl: item.amountMl,
+        });
+      }
+      if (newLogs.length === 0) return prev;
+      return {
+        ...prev,
+        fluidLogs: [...newLogs, ...prev.fluidLogs].sort((a, b) =>
+          b.timestamp.localeCompare(a.timestamp)
+        ),
+      };
+    });
+  }, []);
+
+  // Drain native SharedPreferences queue on mount & app resume, and listen for live watch taps
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+
+    const drain = () => {
+      QuickLogNotification.drainPendingFluidLogs()
+        .then((res) => {
+          if (res?.entries?.length) {
+            mergePendingNativeQuickLogs(res.entries);
+          }
+        })
+        .catch(() => {
+          // Ignore if unavailable
+        });
+    };
+
+    drain();
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        drain();
+      }
+    };
+    window.addEventListener('focus', drain);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    let removeListener: (() => void) | undefined;
+    QuickLogNotification.addListener('fluidQuickLogged', (entry) => {
+      mergePendingNativeQuickLogs([entry]);
+    })
+      .then((handle) => {
+        removeListener = () => {
+          handle.remove().catch(() => {});
+        };
+      })
+      .catch(() => {});
+
+    return () => {
+      window.removeEventListener('focus', drain);
+      document.removeEventListener('visibilitychange', onVisibility);
+      removeListener?.();
+    };
+  }, [mergePendingNativeQuickLogs]);
 
   const scheduleUndoHide = useCallback(() => {
     if (timerRef.current !== null) {
@@ -185,6 +300,28 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const updateWatchQuickLog = useCallback((patch: Partial<WatchQuickLogSettings>) => {
+    setState((prev) => ({
+      ...prev,
+      watchQuickLog: { ...prev.watchQuickLog, ...patch },
+    }));
+  }, []);
+
+  const mergeHealthConnectSync = useCallback((sync: HealthConnectSyncResult): MergeSyncCounts => {
+    let resultCounts: MergeSyncCounts = {
+      newHydrations: 0,
+      newWeights: 0,
+      newBloodPressures: 0,
+      newHeartRates: 0,
+    };
+    setState((prev) => {
+      const merged = mergeHealthConnectData(prev, sync);
+      resultCounts = merged.counts;
+      return merged.nextState;
+    });
+    return resultCounts;
+  }, []);
+
   const setDisplayMode = useCallback((mode: DisplayMode) => {
     setState((prev) => ({
       ...prev,
@@ -220,10 +357,11 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
   const addFluidLog = useCallback(
     (label: string, amountMl: number, dateKey?: string) => {
       const targetDate = dateKey ?? getLocalDateKey();
+      const nowMs = Date.now();
       const entry: FluidLogEntry = {
         id: generateId('fl'),
         date: targetDate,
-        timestamp: new Date().toISOString(),
+        timestamp: new Date(nowMs).toISOString(),
         label,
         amountMl,
       };
@@ -232,6 +370,13 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         fluidLogs: [entry, ...prev.fluidLogs],
       }));
+
+      // Automatically sync fluid write back to Health Connect (Samsung Health) if permitted
+      if (isNativeAndroid() && amountMl > 0) {
+        HealthConnect.writeHydration({ volumeMl: amountMl, timestamp: nowMs }).catch(() => {
+          // Non-fatal if Health Connect is not connected
+        });
+      }
     },
     [commitWithUndo, state.profile.unitSystem]
   );
@@ -311,14 +456,11 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
       const existing = state.dailyChecks[dk] ?? createDefaultDailyCheck();
       const nextVal = !existing.binders[meal];
       commitWithUndo(
-        nextVal
-          ? `Marked ${mealNames[meal]} binder taken`
-          : `Unmarked ${mealNames[meal]} binder`,
+        nextVal ? `Marked ${mealNames[meal]} binder taken` : `Unmarked ${mealNames[meal]} binder`,
         (prev) => {
           const cur = prev.dailyChecks[dk] ?? createDefaultDailyCheck();
           const nextBinders = { ...cur.binders, [meal]: !cur.binders[meal] };
-          const allMainMealsDone =
-            nextBinders.breakfast && nextBinders.lunch && nextBinders.dinner;
+          const allMainMealsDone = nextBinders.breakfast && nextBinders.lunch && nextBinders.dinner;
           return {
             ...prev,
             dailyChecks: {
@@ -345,7 +487,6 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
       if (nextMeal) {
         toggleBinderMeal(nextMeal, dk);
       } else {
-        // All 4 already checked — give reassuring undoable feedback without toggling off
         commitWithUndo('All 4 meal binders already marked today', (prev) => prev);
       }
     },
@@ -435,7 +576,11 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
   );
 
   const loadSampleData = useCallback(() => {
-    commitWithUndo('Loaded 30-day sample data', (prev) => createDemoState(prev.profile));
+    commitWithUndo('Loaded 30-day sample data', (prev) => ({
+      ...createDemoState(prev.profile),
+      watchQuickLog: prev.watchQuickLog,
+      healthConnect: prev.healthConnect,
+    }));
   }, [commitWithUndo]);
 
   const clearAllData = useCallback(() => {
@@ -452,6 +597,7 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
           disclaimerAcceptedAt: prev.profile.disclaimerAcceptedAt,
           onboardingCompleted: prev.profile.onboardingCompleted,
         },
+        watchQuickLog: prev.watchQuickLog,
       };
     });
   }, [commitWithUndo]);
@@ -517,6 +663,8 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
         completeOnboarding,
         updateProfile,
         updateTargets,
+        updateWatchQuickLog,
+        mergeHealthConnectSync,
         cycleDisplayMode,
         setDisplayMode,
         setUnitSystem,

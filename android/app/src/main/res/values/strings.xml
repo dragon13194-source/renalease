@@ -1,4 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">RenalEase</string>
+    <string name="title_activity_main">RenalEase</string>
+    <string name="package_name">com.renalease.app</string>
+    <string name="custom_url_scheme">com.renalease.app</string>
 </resources>

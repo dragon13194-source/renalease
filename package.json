@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:apk": "npm run build && rm -rf android/app/src/main/assets/www && mkdir -p android/app/src/main/assets/www && cp -r dist/* android/app/src/main/assets/www/ && gradle -p android assembleDebug",
+    "build:apk": "npm run build && npx cap sync android && ./android/gradlew -p android assembleDebug",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "jspdf": "^2.5.2",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
@@ -19,6 +21,7 @@
     "recharts": "^2.15.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@testing-library/react": "^16.1.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

@@ -22,6 +22,8 @@ import {
 } from '../../store/calculations';
 import { DisplayMode, Modality, UnitSystem } from '../../types';
 import { exportDoctorVisitPdf, exportJsonBackup, exportLogsCsv } from './exporters';
+import { HealthConnectSection } from './HealthConnectSection';
+import { WatchQuickLogSection } from './WatchQuickLogSection';
 
 export function ProfileTab() {
   const {
@@ -151,6 +153,12 @@ export function ProfileTab() {
       <h1 id="main-heading" tabIndex={-1} className="text-2xl font-extrabold">
         Profile &amp; Export
       </h1>
+
+      {/* Samsung Health & Galaxy Watch Health Connect Sync */}
+      <HealthConnectSection />
+
+      {/* Interactive Phone & Galaxy Watch Fluid Quick-Log Notification */}
+      <WatchQuickLogSection />
 
       {/* Doctor Visit PDF, CSV, & JSON Backup */}
       <section className="re-card p-4 space-y-3" aria-labelledby="export-heading">

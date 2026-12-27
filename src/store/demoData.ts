@@ -483,5 +483,16 @@ export function createDemoState(currentProfile?: Partial<PatientProfile>): Renal
     dialysisSessions: [...hdSessions, ...pdSessions],
     labEntries,
     medications,
+    syncedVitals: [],
+    watchQuickLog: {
+      pinned: false,
+      reminderIntervalHours: 0,
+      presetsOz: [4, 8, 12],
+      presetsMl: [120, 240, 350],
+    },
+    healthConnect: {
+      lastSyncedAt: null,
+      lastSyncSummary: null,
+    },
   };
 }

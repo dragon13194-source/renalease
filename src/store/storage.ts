@@ -53,6 +53,17 @@ export function createEmptyState(): RenalEaseState {
     dialysisSessions: [],
     labEntries: [],
     medications: [],
+    syncedVitals: [],
+    watchQuickLog: {
+      pinned: false,
+      reminderIntervalHours: 0,
+      presetsOz: [4, 8, 12],
+      presetsMl: [120, 240, 350],
+    },
+    healthConnect: {
+      lastSyncedAt: null,
+      lastSyncSummary: null,
+    },
   };
 }
 
@@ -88,6 +99,19 @@ export function normalizeState(raw: unknown): RenalEaseState | null {
     dialysisSessions: Array.isArray(candidate.dialysisSessions) ? candidate.dialysisSessions : [],
     labEntries: Array.isArray(candidate.labEntries) ? candidate.labEntries : [],
     medications: Array.isArray(candidate.medications) ? candidate.medications : [],
+    syncedVitals: Array.isArray(candidate.syncedVitals) ? candidate.syncedVitals : [],
+    watchQuickLog: {
+      ...base.watchQuickLog,
+      ...(candidate.watchQuickLog && typeof candidate.watchQuickLog === 'object'
+        ? candidate.watchQuickLog
+        : {}),
+    },
+    healthConnect: {
+      ...base.healthConnect,
+      ...(candidate.healthConnect && typeof candidate.healthConnect === 'object'
+        ? candidate.healthConnect
+        : {}),
+    },
   };
 }
 

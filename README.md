@@ -35,13 +35,17 @@ Additional commands:
   3. A single-page `RenalEase-Doctor-Visit-Summary-YYYY-MM-DD.pdf` downloads immediately with 30-day fluid/nutrient averages, weight swings, BP trends, recent sessions, symptoms, latest labs, and active medications.
   4. You can also export a CSV spreadsheet or download/restore a full JSON backup right below it.
 
-## 4. Offline Android APK
+## 4. Offline Android APK (Capacitor + Health Connect + Galaxy Watch)
 
-RenalEase also includes an offline Android WebView wrapper under `android/` (zero `INTERNET` permission, native Android Downloads saving for PDF/CSV/JSON exports, and native file picker for JSON backup restore):
+RenalEase v1.1.0 includes a native Capacitor Android app under `android/` with:
+- **Google Health Connect** local sync bridging Samsung Health & Galaxy Watch (Weight, Blood Pressure, Heart Rate, Hydration read/write).
+- **Interactive Phone & Galaxy Watch Fluid Quick-Log Notifications** with 3 customizable quick-add buttons, pinned shade mode, and optional daytime reminders.
+- **Native Downloads saving** for Doctor Visit PDF, CSV, and JSON backups.
 
 ```bash
 npm run build:apk
 ```
 
 The signed debug APK outputs to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
 

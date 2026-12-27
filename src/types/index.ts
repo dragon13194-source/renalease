@@ -35,6 +35,35 @@ export interface FluidLogEntry {
   timestamp: string; // ISO
   label: string;
   amountMl: number;
+  externalId?: string;
+  source?: string;
+}
+
+export interface SyncedVitalEntry {
+  id: string;
+  externalId: string;
+  date: string; // YYYY-MM-DD
+  timestamp: string; // ISO
+  type: 'weight' | 'bp' | 'heartRate';
+  weightKg?: number;
+  systolic?: number;
+  diastolic?: number;
+  bpm?: number;
+  minBpm?: number;
+  maxBpm?: number;
+  source: string;
+}
+
+export interface WatchQuickLogSettings {
+  pinned: boolean;
+  reminderIntervalHours: 0 | 2 | 3;
+  presetsOz: [number, number, number];
+  presetsMl: [number, number, number];
+}
+
+export interface HealthConnectMeta {
+  lastSyncedAt: string | null;
+  lastSyncSummary: string | null;
 }
 
 export interface FoodLogEntry {
@@ -144,6 +173,9 @@ export interface RenalEaseState {
   dialysisSessions: DialysisSession[];
   labEntries: LabEntry[];
   medications: MedicationEntry[];
+  syncedVitals: SyncedVitalEntry[];
+  watchQuickLog: WatchQuickLogSettings;
+  healthConnect: HealthConnectMeta;
 }
 
 export interface UndoItem {
