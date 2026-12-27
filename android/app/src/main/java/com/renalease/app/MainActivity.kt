@@ -1,13 +1,18 @@
 package com.renalease.app
 
 import android.content.ContentValues
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.getcapacitor.BridgeActivity
 import java.io.File
 import java.io.FileOutputStream
@@ -19,11 +24,49 @@ class MainActivity : BridgeActivity() {
         registerPlugin(QuickLogNotificationPlugin::class.java)
         super.onCreate(savedInstanceState)
 
-        // Preserve native Downloads saving bridge for Doctor Visit PDF, CSV, and JSON Backup exports
-        bridge?.webView?.addJavascriptInterface(DownloadBridge(), "RenalEaseAndroid")
+        // Apply clean system-bar insets so Android 15+ enforced edge-to-edge never overlaps
+        // the sticky app header behind the status bar or the bottom nav behind the gesture bar.
+        val rootView = findViewById<ViewGroup>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        applySystemBarColors("standard")
+
+        // Preserve native Downloads bridge + add system bar theme sync for Standard / Big Dark / Big Light
+        bridge?.webView?.addJavascriptInterface(AndroidBridge(), "RenalEaseAndroid")
     }
 
-    private inner class DownloadBridge {
+    @Suppress("DEPRECATION")
+    private fun applySystemBarColors(mode: String) {
+        val (bgColor, darkIcons) = when (mode) {
+            "hc-dark" -> Pair(Color.parseColor("#000000"), false)
+            "hc-light" -> Pair(Color.parseColor("#FFFFFF"), true)
+            else -> Pair(Color.parseColor("#EFF4F7"), true)
+        }
+        window.statusBarColor = bgColor
+        window.navigationBarColor = bgColor
+        window.decorView.setBackgroundColor(bgColor)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = darkIcons
+        controller.isAppearanceLightNavigationBars = darkIcons
+    }
+
+    private inner class AndroidBridge {
+        @JavascriptInterface
+        fun setSystemBarTheme(mode: String?) {
+            val safeMode = when (mode) {
+                "hc-dark", "hc-light", "standard" -> mode
+                else -> "standard"
+            }
+            runOnUiThread {
+                applySystemBarColors(safeMode)
+            }
+        }
+
         @JavascriptInterface
         fun saveBase64File(filename: String?, mimeType: String?, base64Data: String) {
             try {

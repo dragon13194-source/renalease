@@ -26,6 +26,7 @@ function RenalEaseShell() {
 
   useEffect(() => {
     document.title = needsOnboarding ? 'Welcome | RenalEase' : TAB_TITLES[activeTab];
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [activeTab, needsOnboarding]);
 
   if (needsOnboarding) {

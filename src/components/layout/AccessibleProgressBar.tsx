@@ -12,7 +12,7 @@ interface AccessibleProgressBarProps {
 
 /**
  * Brain-Fog-friendly progress bar that NEVER uses color alone:
- * always pairs solid high-contrast fill with bold numeric values, percentage, and icon.
+ * pairs rounded high-contrast progress track with tabular numeric values, percentage badge, and icon.
  */
 export function AccessibleProgressBar({
   label,
@@ -33,9 +33,9 @@ export function AccessibleProgressBar({
           <span className="font-bold text-base">{label}</span>
           {sublabel && <span className="re-muted text-xs ml-1.5">({sublabel})</span>}
         </div>
-        <div className="text-right font-bold text-base shrink-0">
+        <div className="text-right font-extrabold text-base shrink-0 re-tabular">
           <span>{loggedDisplay}</span>
-          {targetDisplay && <span className="re-muted font-normal"> / {targetDisplay}</span>}
+          {targetDisplay && <span className="re-muted font-medium"> / {targetDisplay}</span>}
         </div>
       </div>
 
@@ -46,15 +46,15 @@ export function AccessibleProgressBar({
         aria-valuemin={0}
         aria-valuemax={targetValue ?? undefined}
         aria-valuetext={`${loggedDisplay}${targetDisplay ? ` of ${targetDisplay}` : ''}. ${statusText}`}
-        className="w-full h-4 rounded-full overflow-hidden"
+        className="w-full h-3.5 rounded-full overflow-hidden"
         style={{
-          backgroundColor: 'var(--re-surface-alt)',
-          border: '2px solid var(--re-border)',
+          backgroundColor: 'var(--re-ring-track)',
+          border: '1px solid var(--re-border)',
         }}
       >
         {pct !== null && (
           <div
-            className="h-full transition-all duration-300"
+            className="h-full rounded-full transition-all duration-300"
             style={{
               width: `${clampedPct}%`,
               backgroundColor: 'var(--re-accent)',
@@ -64,7 +64,7 @@ export function AccessibleProgressBar({
       </div>
 
       <div className="flex items-center justify-between gap-2 text-xs font-semibold flex-wrap">
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 re-muted">
           {pct === null ? (
             <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
           ) : pct >= 100 ? (
@@ -74,18 +74,7 @@ export function AccessibleProgressBar({
           )}
           <span>{statusText}</span>
         </span>
-        {pct !== null && (
-          <span
-            className="px-2 py-0.5 rounded-md font-bold"
-            style={{
-              backgroundColor: 'var(--re-accent-soft)',
-              color: 'var(--re-accent-soft-text)',
-              border: '1px solid var(--re-border)',
-            }}
-          >
-            {pct}%
-          </span>
-        )}
+        {pct !== null && <span className="re-badge re-tabular">{pct}%</span>}
       </div>
     </div>
   );

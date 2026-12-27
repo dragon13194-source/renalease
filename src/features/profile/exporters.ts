@@ -15,6 +15,7 @@ declare global {
   interface Window {
     RenalEaseAndroid?: {
       saveBase64File: (filename: string, mimeType: string, base64Data: string) => void;
+      setSystemBarTheme?: (mode: string) => void;
     };
   }
 }

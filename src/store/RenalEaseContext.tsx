@@ -115,8 +115,11 @@ export function RenalEaseProvider({ children }: { children: React.ReactNode }) {
     if (themeMeta) {
       themeMeta.setAttribute(
         'content',
-        mode === 'hc-dark' ? '#000000' : mode === 'hc-light' ? '#ffffff' : '#0f4c5c'
+        mode === 'hc-dark' ? '#000000' : mode === 'hc-light' ? '#ffffff' : '#eff4f7'
       );
+    }
+    if (typeof window !== 'undefined' && window.RenalEaseAndroid?.setSystemBarTheme) {
+      window.RenalEaseAndroid.setSystemBarTheme(mode);
     }
   }, [state.profile.displayMode]);
 

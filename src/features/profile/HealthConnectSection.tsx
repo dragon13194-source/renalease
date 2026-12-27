@@ -139,28 +139,27 @@ export function HealthConnectSection() {
     >
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
-          <HeartHandshake className="w-6 h-6 shrink-0" aria-hidden="true" />
-          <h2 id="health-connect-heading" className="text-lg font-bold break-words">
+          <HeartHandshake
+            className="w-5 h-5 shrink-0"
+            style={{ color: 'var(--re-accent)' }}
+            aria-hidden="true"
+          />
+          <h2 id="health-connect-heading" className="text-lg font-extrabold break-words">
             Samsung Health &amp; Watch Sync
           </h2>
         </div>
         <span
           data-testid="health-connect-status"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0"
-          style={{
-            backgroundColor: availability.hasPermissions
-              ? 'var(--re-accent)'
-              : 'var(--re-accent-soft)',
-            color: availability.hasPermissions
-              ? 'var(--re-accent-text)'
-              : 'var(--re-accent-soft-text)',
-            border: '2px solid var(--re-border)',
-          }}
+          className={
+            availability.hasPermissions
+              ? 're-badge re-badge-solid shrink-0'
+              : 're-badge shrink-0'
+          }
         >
           {availability.hasPermissions ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           ) : (
-            <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           )}
           <span>{statusBadgeText}</span>
         </span>

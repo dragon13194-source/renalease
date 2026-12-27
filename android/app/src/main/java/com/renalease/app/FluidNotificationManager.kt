@@ -93,7 +93,11 @@ object FluidNotificationManager {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(contentPendingIntent)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
+            .setPriority(
+                if (isTest) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT
+            )
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(snapshot.pinned && !isTest)
@@ -128,7 +132,12 @@ object FluidNotificationManager {
         builder.extend(wearableExtender)
 
         return try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, builder.build())
+            val nm = NotificationManagerCompat.from(context)
+            if (isTest) {
+                // Cancel existing pinned card first so Wear OS / Galaxy Watch reliably alerts
+                nm.cancel(NOTIFICATION_ID)
+            }
+            nm.notify(NOTIFICATION_ID, builder.build())
             true
         } catch (_: SecurityException) {
             false

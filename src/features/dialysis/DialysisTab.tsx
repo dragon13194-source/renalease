@@ -95,14 +95,14 @@ export function DialysisTab() {
       </div>
 
       {/* Modality Toggle */}
-      <section className="re-card p-3 space-y-2" aria-label="Dialysis type switcher">
-        <p className="text-xs font-bold re-muted uppercase tracking-wide">Dialysis Type</p>
-        <div className="re-adaptive-grid-2">
+      <section className="re-card p-3.5 space-y-2" aria-label="Dialysis type switcher">
+        <p className="re-section-kicker">Dialysis Type</p>
+        <div className="re-segmented">
           <button
             type="button"
             onClick={() => setModality('HD')}
             aria-pressed={modality === 'HD'}
-            className={modality === 'HD' ? 're-btn-primary w-full text-sm' : 're-btn-secondary w-full text-sm'}
+            className="re-seg-btn text-sm"
           >
             Hemodialysis (HD)
           </button>
@@ -110,7 +110,7 @@ export function DialysisTab() {
             type="button"
             onClick={() => setModality('PD')}
             aria-pressed={modality === 'PD'}
-            className={modality === 'PD' ? 're-btn-primary w-full text-sm' : 're-btn-secondary w-full text-sm'}
+            className="re-seg-btn text-sm"
           >
             Peritoneal (PD)
           </button>

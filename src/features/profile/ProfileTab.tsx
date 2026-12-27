@@ -235,17 +235,17 @@ export function ProfileTab() {
       </section>
 
       {/* Display Mode & Units */}
-      <section className="re-card p-4 space-y-4" aria-labelledby="prefs-heading">
+      <section className="re-card p-4 space-y-5" aria-labelledby="prefs-heading">
         <div className="flex items-center gap-2">
-          <Scale className="w-6 h-6 shrink-0" aria-hidden="true" />
-          <h2 id="prefs-heading" className="text-lg font-bold">
-            Units, Dialysis Type &amp; Visibility
+          <Scale className="w-5 h-5 shrink-0" style={{ color: 'var(--re-accent)' }} aria-hidden="true" />
+          <h2 id="prefs-heading" className="text-lg font-extrabold">
+            Units, Dialysis Type &amp; Appearance
           </h2>
         </div>
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-bold">Measurement Units</legend>
-          <div className="re-adaptive-grid-2">
+          <div className="re-segmented">
             {(
               [
                 { value: 'imperial', label: 'US (oz & lbs)' },
@@ -257,9 +257,7 @@ export function ProfileTab() {
                 type="button"
                 onClick={() => setUnitSystem(opt.value)}
                 aria-pressed={unitSystem === opt.value}
-                className={
-                  unitSystem === opt.value ? 're-btn-primary w-full text-sm' : 're-btn-secondary w-full text-sm'
-                }
+                className="re-seg-btn text-sm"
               >
                 {opt.label}
               </button>
@@ -269,7 +267,7 @@ export function ProfileTab() {
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-bold">Dialysis Type</legend>
-          <div className="re-adaptive-grid-2">
+          <div className="re-segmented">
             {(
               [
                 { value: 'HD', label: 'Hemodialysis (HD)' },
@@ -281,11 +279,7 @@ export function ProfileTab() {
                 type="button"
                 onClick={() => setModality(opt.value)}
                 aria-pressed={profile.modality === opt.value}
-                className={
-                  profile.modality === opt.value
-                    ? 're-btn-primary w-full text-sm'
-                    : 're-btn-secondary w-full text-sm'
-                }
+                className="re-seg-btn text-sm"
               >
                 {opt.label}
               </button>
@@ -293,33 +287,90 @@ export function ProfileTab() {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-2">
+        <fieldset className="space-y-2.5">
           <legend className="text-sm font-bold flex items-center gap-1.5">
             <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Bad Visibility / Big Text Mode</span>
+            <span>Text Size &amp; High-Contrast Theme</span>
           </legend>
           <div className="space-y-2">
             {(
               [
-                { value: 'standard', label: 'Standard Calm Mode' },
-                { value: 'hc-dark', label: 'High-Contrast Dark (+35% Big Text)' },
-                { value: 'hc-light', label: 'High-Contrast Light (+35% Big Text)' },
-              ] as { value: DisplayMode; label: string }[]
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setDisplayMode(opt.value)}
-                aria-pressed={profile.displayMode === opt.value}
-                className={
-                  profile.displayMode === opt.value
-                    ? 're-btn-primary w-full text-sm'
-                    : 're-btn-secondary w-full text-sm'
-                }
-              >
-                {opt.label}
-              </button>
-            ))}
+                {
+                  value: 'standard',
+                  title: 'Standard Calm',
+                  desc: 'Clean everyday layout with soft slate and teal accents',
+                  bg: '#eff4f7',
+                  card: '#ffffff',
+                  accent: '#0b5d6b',
+                },
+                {
+                  value: 'hc-dark',
+                  title: 'Big Dark (Low Vision OLED)',
+                  desc: 'Larger text, deep black background, crisp white copy & gold actions',
+                  bg: '#000000',
+                  card: '#12161e',
+                  accent: '#ffd21e',
+                },
+                {
+                  value: 'hc-light',
+                  title: 'Big Light (Low Vision Paper)',
+                  desc: 'Larger text, crisp white cards, deep ink text & royal blue actions',
+                  bg: '#e7edf5',
+                  card: '#ffffff',
+                  accent: '#0038b8',
+                },
+              ] as {
+                value: DisplayMode;
+                title: string;
+                desc: string;
+                bg: string;
+                card: string;
+                accent: string;
+              }[]
+            ).map((opt) => {
+              const selected = profile.displayMode === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setDisplayMode(opt.value)}
+                  aria-pressed={selected}
+                  className={`w-full text-left p-3 rounded-xl flex items-center justify-between gap-3 ${
+                    selected ? 're-btn-soft' : 're-btn-secondary'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <span
+                      aria-hidden="true"
+                      className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center p-1.5"
+                      style={{
+                        backgroundColor: opt.bg,
+                        border: '2px solid var(--re-border-strong)',
+                      }}
+                    >
+                      <span
+                        className="w-full h-full rounded-md flex items-end justify-end p-0.5"
+                        style={{ backgroundColor: opt.card }}
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: opt.accent }}
+                        />
+                      </span>
+                    </span>
+                    <div className="min-w-0">
+                      <span className="font-bold text-sm block leading-snug">{opt.title}</span>
+                      <span className="re-muted text-xs block font-normal leading-snug mt-0.5">
+                        {opt.desc}
+                      </span>
+                    </div>
+                  </div>
+                  {selected && (
+                    <span className="re-badge re-badge-solid shrink-0">Active</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
       </section>

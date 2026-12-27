@@ -201,58 +201,22 @@ export function TodayTab({ onNavigateTab }: TodayTabProps) {
         </div>
       )}
 
-      {/* Gentle 3-Item Daily Checklist */}
-      <section className="re-card p-4 space-y-3" aria-labelledby="daily-checklist-heading">
-        <h2 id="daily-checklist-heading" className="text-lg font-bold">
-          Gentle Daily Check-In
-        </h2>
-        <div className="space-y-2">
-          {(
-            [
-              { key: 'morningWeightDone', label: 'Morning Weight' },
-              { key: 'bindersWithMealsDone', label: 'Binders with Meals' },
-              { key: 'dailyFluidCheckDone', label: 'Daily Fluid Check' },
-            ] as const
-          ).map((item) => {
-            const done = todayCheck[item.key];
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => toggleDailyCheckItem(item.key, todayKey)}
-                aria-pressed={done}
-                className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 font-semibold ${
-                  done ? 're-btn-soft' : 're-btn-secondary'
-                }`}
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  {done ? (
-                    <CheckSquare className="w-6 h-6 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Square className="w-6 h-6 shrink-0" aria-hidden="true" />
-                  )}
-                  <span className="text-base">{item.label}</span>
-                </span>
-                <span className="text-xs font-bold shrink-0">{done ? 'Done' : 'To do'}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       {/* One-Tap Quick Add Bar */}
       <section className="re-card p-4 space-y-3" aria-labelledby="quick-add-heading">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 id="quick-add-heading" className="text-lg font-bold">
-            One-Tap Quick Add
-          </h2>
+        <div className="flex items-center justify-between gap-2 flex-nowrap">
+          <div className="min-w-0">
+            <p className="re-section-kicker">Instant Logging</p>
+            <h2 id="quick-add-heading" className="text-lg font-extrabold leading-tight truncate">
+              Quick Add
+            </h2>
+          </div>
           <button
             type="button"
             onClick={() => setShowCustomFluid((v) => !v)}
-            className="re-btn-secondary text-sm px-3"
+            className="re-btn-secondary text-xs px-3 rounded-full shrink-0 whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{showCustomFluid ? 'Hide Custom' : 'Custom Drink'}</span>
+            <span>{showCustomFluid ? 'Close' : 'Custom'}</span>
           </button>
         </div>
 
@@ -264,25 +228,29 @@ export function TodayTab({ onNavigateTab }: TodayTabProps) {
                 key={preset.label}
                 type="button"
                 onClick={() => addFluidLog(preset.name, preset.ml, todayKey)}
-                className="re-btn-primary w-full text-sm flex-col py-3"
+                className="re-quick-tile w-full text-sm"
               >
-                <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <span>{preset.label}</span>
+                <span className="re-quick-tile-icon" aria-hidden="true">
+                  <Icon className="w-5 h-5" />
+                </span>
+                <span className="font-bold leading-tight">{preset.label}</span>
               </button>
             );
           })}
           <button
             type="button"
             onClick={() => quickLogNextBinder(todayKey)}
-            className="re-btn-soft w-full text-sm flex-col py-3"
+            className="re-quick-tile re-quick-tile-accent w-full text-sm"
           >
-            <Pill className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span>+Took Binder</span>
+            <span className="re-quick-tile-icon" aria-hidden="true">
+              <Pill className="w-5 h-5" />
+            </span>
+            <span className="font-bold leading-tight">+Took Binder</span>
           </button>
         </div>
 
         {showCustomFluid && (
-          <form onSubmit={handleAddCustomFluid} className="re-surface-alt rounded-xl p-3 space-y-3">
+          <form onSubmit={handleAddCustomFluid} className="re-surface-alt p-3.5 space-y-3">
             <div className="re-adaptive-grid-2">
               <div className="space-y-1">
                 <label htmlFor="custom-fluid-label" className="block text-sm font-semibold">
@@ -331,6 +299,50 @@ export function TodayTab({ onNavigateTab }: TodayTabProps) {
         targetMl={targets.dailyFluidMl}
         unitSystem={unitSystem}
       />
+
+      {/* Gentle 3-Item Daily Checklist */}
+      <section className="re-card p-4 space-y-3" aria-labelledby="daily-checklist-heading">
+        <div>
+          <p className="re-section-kicker">Daily Routine</p>
+          <h2 id="daily-checklist-heading" className="text-lg font-extrabold leading-tight">
+            Gentle Daily Check-In
+          </h2>
+        </div>
+        <div className="space-y-2">
+          {(
+            [
+              { key: 'morningWeightDone', label: 'Morning Weight' },
+              { key: 'bindersWithMealsDone', label: 'Binders with Meals' },
+              { key: 'dailyFluidCheckDone', label: 'Daily Fluid Check' },
+            ] as const
+          ).map((item) => {
+            const done = todayCheck[item.key];
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => toggleDailyCheckItem(item.key, todayKey)}
+                aria-pressed={done}
+                className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-3 ${
+                  done ? 're-btn-soft' : 're-btn-secondary'
+                }`}
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  {done ? (
+                    <CheckSquare className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Square className="w-5 h-5 shrink-0 re-muted" aria-hidden="true" />
+                  )}
+                  <span className="text-base font-bold">{item.label}</span>
+                </span>
+                <span className={done ? 're-badge re-badge-solid shrink-0' : 're-badge shrink-0'}>
+                  {done ? 'Done' : 'To do'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Phosphate Binder Checklist (Meal Toggles) */}
       <section className="re-card p-4 space-y-3" aria-labelledby="binder-heading">

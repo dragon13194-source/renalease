@@ -2,75 +2,135 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   RenalEase Design System — Standard Calm, Big Dark (OLED HC), Big Light (Paper HC)
+   ============================================================================ */
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-size: 100%;
-  --re-bg: #f4f7f9;
+
+  /* Standard Calm Clinical Wellness Palette */
+  --re-bg: #eff4f7;
   --re-surface: #ffffff;
-  --re-surface-alt: #eaf1f5;
-  --re-text: #0f172a;
-  --re-text-muted: #475569;
-  --re-border: #cbd5e1;
+  --re-surface-alt: #f5f8fa;
+  --re-header-bg: rgba(255, 255, 255, 0.88);
+  --re-nav-bg: rgba(255, 255, 255, 0.94);
+
+  --re-text: #0f1d2b;
+  --re-text-muted: #4d6273;
+
+  --re-border: #d8e3eb;
+  --re-border-subtle: #e5edf3;
+  --re-border-strong: #b7cad8;
   --re-border-width: 1px;
-  --re-accent: #0f4c5c;
+  --re-sub-border-width: 1px;
+
+  --re-accent: #0b5d6b;
+  --re-accent-hover: #094c58;
   --re-accent-text: #ffffff;
-  --re-accent-soft: #e0f2fe;
-  --re-accent-soft-text: #0c4a6e;
-  --re-focus: #0f4c5c;
-  --re-chart-primary: #0f4c5c;
+  --re-accent-soft: #e3f3f6;
+  --re-accent-soft-text: #084752;
+  --re-accent-soft-border: #bddfe6;
+
+  --re-focus: #0b5d6b;
+  --re-ring-track: #dfeaf0;
+  --re-hero-tint: linear-gradient(160deg, #ffffff 0%, #f1f8fa 100%);
+
+  --re-chart-primary: #0b5d6b;
   --re-chart-secondary: #2563eb;
   --re-chart-tertiary: #d97706;
-  --re-chart-grid: #cbd5e1;
-  --re-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --re-chart-grid: #cbd8e2;
+
+  --re-shadow: 0 2px 10px rgba(15, 38, 56, 0.05), 0 1px 2px rgba(15, 38, 56, 0.04);
+  --re-shadow-elevated: 0 10px 28px rgba(15, 38, 56, 0.12), 0 2px 6px rgba(15, 38, 56, 0.06);
   --re-touch-min: 2.75rem;
 }
 
-/* Bad Visibility Mode: High-Contrast Dark (+35% typography, thick borders, 56-64px targets) */
+/* ============================================================================
+   Big Dark (Low-Vision High-Contrast OLED) — Sleek layered dark, ZERO neon cages
+   ============================================================================ */
 :root[data-display-mode='hc-dark'] {
   color-scheme: dark;
-  font-size: 135%;
+  font-size: 122%;
+
   --re-bg: #000000;
-  --re-surface: #0a0a0a;
-  --re-surface-alt: #141414;
+  --re-surface: #12161e;
+  --re-surface-alt: #1b212c;
+  --re-header-bg: #0a0d12;
+  --re-nav-bg: #0a0d12;
+
   --re-text: #ffffff;
-  --re-text-muted: #f5f5f5;
-  --re-border: #ffd600;
-  --re-border-width: 3px;
-  --re-accent: #ffd600;
-  --re-accent-text: #000000;
-  --re-accent-soft: #1f1b00;
-  --re-accent-soft-text: #ffd600;
-  --re-focus: #ffd600;
-  --re-chart-primary: #ffd600;
-  --re-chart-secondary: #38bdf8;
-  --re-chart-tertiary: #ffffff;
-  --re-chart-grid: #ffd600;
+  --re-text-muted: #d6dfeb;
+
+  --re-border: #3d485c;
+  --re-border-subtle: #2e3748;
+  --re-border-strong: #677792;
+  --re-border-width: 2px;
+  --re-sub-border-width: 1.5px;
+
+  --re-accent: #ffd21e;
+  --re-accent-hover: #ffdf5e;
+  --re-accent-text: #080a0e;
+  --re-accent-soft: #25200b;
+  --re-accent-soft-text: #ffe573;
+  --re-accent-soft-border: #a8880a;
+
+  --re-focus: #ffd21e;
+  --re-ring-track: #262f3e;
+  --re-hero-tint: #12161e;
+
+  --re-chart-primary: #ffd21e;
+  --re-chart-secondary: #5cc8ff;
+  --re-chart-tertiary: #ff9f43;
+  --re-chart-grid: #3c475a;
+
   --re-shadow: none;
-  --re-touch-min: 3.75rem;
+  --re-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.7);
+  --re-touch-min: 3.1rem;
 }
 
-/* Bad Visibility Mode: High-Contrast Light (+35% typography, thick borders, 56-64px targets) */
+/* ============================================================================
+   Big Light (Low-Vision High-Contrast Daylight) — Crisp ink-on-paper, ZERO wireframes
+   ============================================================================ */
 :root[data-display-mode='hc-light'] {
   color-scheme: light;
-  font-size: 135%;
-  --re-bg: #ffffff;
+  font-size: 122%;
+
+  --re-bg: #e7edf5;
   --re-surface: #ffffff;
-  --re-surface-alt: #f0f4ff;
-  --re-text: #000000;
-  --re-text-muted: #111111;
-  --re-border: #000000;
-  --re-border-width: 3px;
-  --re-accent: #0033cc;
+  --re-surface-alt: #f2f5fa;
+  --re-header-bg: #ffffff;
+  --re-nav-bg: #ffffff;
+
+  --re-text: #060a12;
+  --re-text-muted: #1e293b;
+
+  --re-border: #1e293b;
+  --re-border-subtle: #94a3b8;
+  --re-border-strong: #0f172a;
+  --re-border-width: 2px;
+  --re-sub-border-width: 1.5px;
+
+  --re-accent: #0038b8;
+  --re-accent-hover: #002b91;
   --re-accent-text: #ffffff;
-  --re-accent-soft: #dce6ff;
-  --re-accent-soft-text: #002299;
-  --re-focus: #0033cc;
-  --re-chart-primary: #0033cc;
-  --re-chart-secondary: #000000;
+  --re-accent-soft: #e2ecff;
+  --re-accent-soft-text: #002685;
+  --re-accent-soft-border: #0038b8;
+
+  --re-focus: #0038b8;
+  --re-ring-track: #d5dfec;
+  --re-hero-tint: #ffffff;
+
+  --re-chart-primary: #0038b8;
+  --re-chart-secondary: #0f172a;
   --re-chart-tertiary: #b45309;
-  --re-chart-grid: #000000;
-  --re-shadow: none;
-  --re-touch-min: 3.75rem;
+  --re-chart-grid: #64748b;
+
+  --re-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  --re-shadow-elevated: 0 8px 20px rgba(15, 23, 42, 0.16);
+  --re-touch-min: 3.1rem;
 }
 
 :root[data-display-mode='standard'] {
@@ -93,10 +153,21 @@ body {
   color: var(--re-text);
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
-/* Ensure all interactive targets meet minimum touch size and focus visibility */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+.re-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Interactive sizing & accessible focus indicators */
 button,
 a,
 input,
@@ -107,8 +178,8 @@ textarea {
 
 input[type='checkbox'],
 input[type='radio'] {
-  min-block-size: 1.75rem;
-  min-inline-size: 1.75rem;
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
   accent-color: var(--re-accent);
 }
 
@@ -117,98 +188,254 @@ input[type='radio'] {
   outline-offset: 2px;
 }
 
-/* Theme utility classes */
+/* ============================================================================
+   Core Surfaces & Cards
+   ============================================================================ */
+.re-header {
+  background-color: var(--re-header-bg);
+  color: var(--re-text);
+  border-bottom: var(--re-border-width) solid var(--re-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.re-bottom-nav {
+  background-color: var(--re-nav-bg);
+  color: var(--re-text);
+  border-top: var(--re-border-width) solid var(--re-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 -2px 12px rgba(15, 38, 56, 0.06);
+}
+
+:root[data-display-mode='hc-dark'] .re-bottom-nav,
+:root[data-display-mode='hc-light'] .re-bottom-nav {
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .re-card {
   background-color: var(--re-surface);
   color: var(--re-text);
   border: var(--re-border-width) solid var(--re-border);
   box-shadow: var(--re-shadow);
-  border-radius: 1rem;
+  border-radius: 1.125rem;
+  min-width: 0;
+}
+
+.re-hero-card {
+  background: var(--re-hero-tint);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border);
+  box-shadow: var(--re-shadow);
+  border-radius: 1.25rem;
   min-width: 0;
 }
 
 .re-surface-alt {
   background-color: var(--re-surface-alt);
   color: var(--re-text);
-  border: var(--re-border-width) solid var(--re-border);
-}
-
-.re-btn-primary {
-  background-color: var(--re-accent);
-  color: var(--re-accent-text);
-  border: var(--re-border-width) solid var(--re-accent);
-  font-weight: 700;
-  border-radius: 0.75rem;
-  min-block-size: var(--re-touch-min);
-  padding: 0.625rem 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  transition: opacity 150ms ease;
-}
-
-.re-btn-primary:hover:not(:disabled) {
-  opacity: 0.92;
-}
-
-.re-btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.re-btn-secondary {
-  background-color: var(--re-surface);
-  color: var(--re-text);
-  border: var(--re-border-width) solid var(--re-border);
-  font-weight: 600;
-  border-radius: 0.75rem;
-  min-block-size: var(--re-touch-min);
-  padding: 0.625rem 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-
-.re-btn-soft {
-  background-color: var(--re-accent-soft);
-  color: var(--re-accent-soft-text);
-  border: var(--re-border-width) solid var(--re-border);
-  font-weight: 700;
-  border-radius: 0.75rem;
-  min-block-size: var(--re-touch-min);
-  padding: 0.625rem 0.875rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-
-.re-input {
-  background-color: var(--re-surface);
-  color: var(--re-text);
-  border: var(--re-border-width) solid var(--re-border);
-  border-radius: 0.75rem;
-  min-block-size: var(--re-touch-min);
-  padding: 0.5rem 0.75rem;
-  width: 100%;
-  max-width: 100%;
-  font-size: 1rem;
+  border: var(--re-sub-border-width) solid var(--re-border-subtle);
+  border-radius: 0.875rem;
+  min-width: 0;
 }
 
 .re-muted {
   color: var(--re-text-muted);
 }
 
-/* Collapse multi-column grids to clean single-column cards in Bad Visibility modes */
+/* ============================================================================
+   Buttons & Controls
+   ============================================================================ */
+.re-btn-primary,
+.re-btn-secondary,
+.re-btn-soft,
+.re-quick-tile {
+  font-weight: 700;
+  border-radius: 0.875rem;
+  min-block-size: var(--re-touch-min);
+  padding: 0.625rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  text-align: center;
+}
+
+.re-btn-primary:active:not(:disabled),
+.re-btn-secondary:active:not(:disabled),
+.re-btn-soft:active:not(:disabled),
+.re-quick-tile:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.re-btn-primary {
+  background-color: var(--re-accent);
+  color: var(--re-accent-text);
+  border: var(--re-border-width) solid var(--re-accent);
+  box-shadow: 0 2px 6px rgba(11, 93, 107, 0.18);
+}
+
+:root[data-display-mode='hc-dark'] .re-btn-primary,
+:root[data-display-mode='hc-light'] .re-btn-primary {
+  box-shadow: none;
+}
+
+.re-btn-primary:hover:not(:disabled) {
+  background-color: var(--re-accent-hover);
+}
+
+.re-btn-primary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.re-btn-secondary {
+  background-color: var(--re-surface);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border-strong);
+  font-weight: 600;
+}
+
+.re-btn-secondary:hover:not(:disabled) {
+  background-color: var(--re-surface-alt);
+}
+
+.re-btn-soft {
+  background-color: var(--re-accent-soft);
+  color: var(--re-accent-soft-text);
+  border: var(--re-border-width) solid var(--re-accent-soft-border);
+}
+
+.re-btn-soft:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+/* Thumb-friendly Quick-Add Tile */
+.re-quick-tile {
+  background-color: var(--re-surface-alt);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border);
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 0.625rem;
+}
+
+:root[data-display-mode='hc-dark'] .re-quick-tile,
+:root[data-display-mode='hc-light'] .re-quick-tile {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+}
+
+.re-quick-tile-accent {
+  background-color: var(--re-accent-soft);
+  color: var(--re-accent-soft-text);
+  border: var(--re-border-width) solid var(--re-accent-soft-border);
+}
+
+.re-quick-tile-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background-color: var(--re-accent);
+  color: var(--re-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Segmented Control Wrapper */
+.re-segmented {
+  background-color: var(--re-surface-alt);
+  border: var(--re-sub-border-width) solid var(--re-border);
+  border-radius: 0.95rem;
+  padding: 0.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+:root[data-display-mode='hc-dark'] .re-segmented,
+:root[data-display-mode='hc-light'] .re-segmented {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0.3rem;
+  gap: 0.375rem;
+}
+
+.re-seg-btn {
+  border-radius: 0.7rem;
+  border: 2px solid transparent;
+  background-color: transparent;
+  color: var(--re-text-muted);
+  font-weight: 700;
+  min-block-size: var(--re-touch-min);
+  padding: 0.5rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.re-seg-btn[aria-pressed='true'] {
+  background-color: var(--re-accent);
+  color: var(--re-accent-text);
+  border-color: var(--re-accent);
+}
+
+/* Badge / Pill */
+.re-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--re-accent-soft);
+  color: var(--re-accent-soft-text);
+  border: 1px solid var(--re-accent-soft-border);
+}
+
+.re-badge-solid {
+  background-color: var(--re-accent);
+  color: var(--re-accent-text);
+  border-color: var(--re-accent);
+}
+
+/* Inputs */
+.re-input {
+  background-color: var(--re-surface);
+  color: var(--re-text);
+  border: var(--re-border-width) solid var(--re-border-strong);
+  border-radius: 0.8rem;
+  min-block-size: var(--re-touch-min);
+  padding: 0.5rem 0.8rem;
+  width: 100%;
+  max-width: 100%;
+  font-size: 1rem;
+  transition: border-color 140ms ease;
+}
+
+.re-input:focus {
+  border-color: var(--re-accent);
+}
+
+/* ============================================================================
+   Responsive Grids (Collapse cleanly to single-column in Low-Vision Modes)
+   ============================================================================ */
 .re-adaptive-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .re-adaptive-grid-4 {
@@ -230,7 +457,7 @@ input[type='radio'] {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* In Bad Visibility Mode, enforce 56px-64px minimum touch targets across interactive controls */
+/* Guarantee minimum 56px touch targets in Low-Vision Modes without awkward vertical bloat */
 :root[data-display-mode='hc-dark'] button,
 :root[data-display-mode='hc-light'] button,
 :root[data-display-mode='hc-dark'] input:not([type='checkbox']):not([type='radio']),
@@ -239,14 +466,22 @@ input[type='radio'] {
 :root[data-display-mode='hc-light'] select,
 :root[data-display-mode='hc-dark'] textarea,
 :root[data-display-mode='hc-light'] textarea {
-  min-block-size: 3.5rem;
-  border-width: 2px;
+  min-block-size: 56px;
 }
 
 :root[data-display-mode='hc-dark'] input[type='checkbox'],
 :root[data-display-mode='hc-light'] input[type='checkbox'] {
-  min-block-size: 2rem;
-  min-inline-size: 2rem;
+  min-block-size: 1.75rem;
+  min-inline-size: 1.75rem;
+}
+
+/* Subtle section kicker */
+.re-section-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--re-text-muted);
 }
 
 /* Native dialog styling */
@@ -254,17 +489,18 @@ dialog.re-dialog {
   background-color: var(--re-surface);
   color: var(--re-text);
   border: var(--re-border-width) solid var(--re-border);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   padding: 0;
   max-width: min(36rem, calc(100vw - 1.5rem));
   width: 100%;
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--re-shadow-elevated);
 }
 
 dialog.re-dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.72);
+  background-color: rgba(6, 12, 20, 0.76);
+  backdrop-filter: blur(4px);
 }
 
 /* Visually hidden utility */
@@ -280,9 +516,10 @@ dialog.re-dialog::backdrop {
   white-space: nowrap !important;
 }
 
-/* High Contrast / Forced Colors support */
+/* Forced Colors support */
 @media (forced-colors: active) {
   .re-card,
+  .re-hero-card,
   .re-btn-primary,
   .re-btn-secondary,
   .re-btn-soft,

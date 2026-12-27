@@ -130,8 +130,12 @@ export function WatchQuickLogSection() {
       data-testid="watch-quicklog-card"
     >
       <div className="flex items-center gap-2 min-w-0">
-        <Watch className="w-6 h-6 shrink-0" aria-hidden="true" />
-        <h2 id="watch-quicklog-heading" className="text-lg font-bold break-words">
+        <Watch
+          className="w-5 h-5 shrink-0"
+          style={{ color: 'var(--re-accent)' }}
+          aria-hidden="true"
+        />
+        <h2 id="watch-quicklog-heading" className="text-lg font-extrabold break-words">
           Watch &amp; Phone Quick-Log
         </h2>
       </div>

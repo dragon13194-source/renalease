@@ -83,7 +83,7 @@ class QuickLogNotificationPlugin : Plugin() {
     @PluginMethod
     fun updateState(call: PluginCall) {
         val totalMl = call.getDouble("totalMl") ?: 0.0
-        val targetMl = if (call.hasOption("targetMl") && !call.data.isNull("targetMl")) {
+        val targetMl = if (call.data.has("targetMl") && !call.data.isNull("targetMl")) {
             call.getDouble("targetMl")
         } else {
             null
